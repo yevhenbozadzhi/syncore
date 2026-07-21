@@ -1,0 +1,34 @@
+import express from "express";
+import dotenv from "dotenv";
+import authRoutes from "./routes/auth/authRoutes.js";
+import { connectDB } from "./db/mongo.js";
+import accountRoutes from "./routes/account/accountRoutes.js";
+import transactionsRoutes from "./routes/transactions/transactionsRoutes.js";
+import beneficiariesRoutes from "./routes/beneficiaries/beneficiariesRoutes.js";
+import notificationsRoutes from "./routes/notifications/notificationRoutes.js";
+import cardRoutes from "./routes/card/cardRoutes.js";
+import sessionsRoutes from "./routes/sessions/sessionsRoutes.js";
+import meRoutes from "./routes/me/meRoutes.js";
+dotenv.config();
+
+const app = express();
+const port = process.env.PORT ?? 3001;
+app.use(express.json());
+connectDB();
+app.get("/", (req, res) => {
+  res.send("Hello!");
+});
+
+app.use("/api/auth", authRoutes);
+app.use("/api/account", accountRoutes);
+app.use("/api/transactions", transactionsRoutes);
+app.use("/api/beneficiaries", beneficiariesRoutes);
+app.use("/api/notifications", notificationsRoutes);
+app.use("/api/card", cardRoutes);
+app.use("/api/sessions", sessionsRoutes);
+app.use("/api/me", meRoutes);
+app.listen(port, () => {
+  console.log(`Example app listening on port ${port}`);
+});
+
+export default app;

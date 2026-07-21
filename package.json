@@ -1,0 +1,20 @@
+{
+  "name": "syncore",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Syncore monorepo",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w syncore-backend",
+    "dev:backend": "npm run dev -w syncore-backend",
+    "dev:frontend": "npm run dev -w syncore-frontend",
+    "start": "npm run start -w syncore-backend",
+    "start:backend": "npm run start -w syncore-backend",
+    "start:frontend": "npm run start -w syncore-frontend"
+  },
+  "author": "Yevhen <ebozadji13@gmail.com>",
+  "license": "ISC"
+}

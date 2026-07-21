@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bank-navy: #0a1628;
+  --color-bank-navy-light: #132238;
+  --color-bank-navy-muted: #1e3a5f;
+  --color-bank-gold: #c9a227;
+  --color-bank-gold-light: #e8c547;
+  --color-bank-emerald: #10b981;
+  --color-bank-surface: #f8fafc;
+  --color-bank-border: #e2e8f0;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bank-surface text-slate-900 antialiased;
+  }
+}
+
+@layer utilities {
+  .card-gradient-gold {
+    background: linear-gradient(135deg, #1a2f4a 0%, #0a1628 50%, #1e3a5f 100%);
+  }
+
+  .card-gradient-platinum {
+    background: linear-gradient(135deg, #2d3748 0%, #1a202c 50%, #4a5568 100%);
+  }
+
+  .card-gradient-emerald {
+    background: linear-gradient(135deg, #065f46 0%, #047857 50%, #10b981 100%);
+  }
+
+  .shimmer {
+    background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 50%, #e2e8f0 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+}
