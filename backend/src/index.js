@@ -9,10 +9,16 @@ import notificationsRoutes from "./routes/notifications/notificationRoutes.js";
 import cardRoutes from "./routes/card/cardRoutes.js";
 import sessionsRoutes from "./routes/sessions/sessionsRoutes.js";
 import meRoutes from "./routes/me/meRoutes.js";
+import cors from "cors";
 dotenv.config();
 
 const app = express();
 const port = process.env.PORT ?? 3001;
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+  }),
+);
 app.use(express.json());
 connectDB();
 app.get("/", (req, res) => {
@@ -27,6 +33,7 @@ app.use("/api/notifications", notificationsRoutes);
 app.use("/api/card", cardRoutes);
 app.use("/api/sessions", sessionsRoutes);
 app.use("/api/me", meRoutes);
+
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });

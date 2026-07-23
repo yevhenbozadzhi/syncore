@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
-import { authApi } from "@/lib/authApi";
+import { authApi } from "@/lib/api";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -62,7 +62,11 @@ export function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
         <Button type="submit">Register</Button>
         <p className="text-center text-sm text-gray-500">
           Already have an account?{" "}
-          <Link href="/auth" className="text-blue-500" onClick={onSwitch}>
+          <Link
+            href="/dashboard"
+            className="text-blue-500 cursor-pointer hover:text-blue-600"
+            onClick={onSwitch}
+          >
             Login
           </Link>
         </p>

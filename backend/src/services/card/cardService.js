@@ -12,18 +12,18 @@ export const createCardService = async (
   dayLimit,
 ) => {
   try {
-    const { accountId, type, dayLimit } = createCardSchema.parse({
+    const validated = createCardSchema.parse({
       accountId,
       type,
       dayLimit,
     });
-    const account = await Account.findOne({ _id: accountId, userId });
+    const account = await Account.findOne({ _id: validated.accountId, userId });
     if (!account) {
       throw new Error("Account not found");
     }
-    const cardNumber =
-      Math.random().toString(36).substring(2, 15) +
-      Math.random().toString(36).substring(2, 15);
+    const cardNumber = Array.from({ length: 16 }, () =>
+      Math.floor(Math.random() * 10),
+    ).join("");
     const expirationDate = new Date(
       new Date().setFullYear(new Date().getFullYear() + 5),
     );
@@ -31,9 +31,9 @@ export const createCardService = async (
     const status = "active";
     const card = await Card.create({
       userId,
-      accountId,
-      type,
-      dayLimit,
+      accountId: account._id,
+      type: validated.type,
+      dayLimit: validated.dayLimit,
       cardNumber,
       expirationDate,
       status,

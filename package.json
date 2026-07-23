@@ -16,5 +16,8 @@
     "start:frontend": "npm run start -w syncore-frontend"
   },
   "author": "Yevhen <ebozadji13@gmail.com>",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6"
+  }
 }

@@ -13,7 +13,7 @@ export const createSessionService = async (
   ipAddress,
 ) => {
   try {
-    const { refreshToken, deviceInfo, ipAddress } = createSessionSchema.parse({
+    const validated = createSessionSchema.parse({
       userId,
       refreshToken,
       deviceInfo,
@@ -21,9 +21,9 @@ export const createSessionService = async (
     });
     const session = await Session.create({
       userId,
-      refreshToken,
-      deviceInfo,
-      ipAddress,
+      refreshToken: validated.refreshToken,
+      deviceInfo: validated.deviceInfo,
+      ipAddress: validated.ipAddress,
       expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7), // 7 days
       isRevoked: false,
     });

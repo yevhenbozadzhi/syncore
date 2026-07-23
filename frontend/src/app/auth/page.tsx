@@ -2,6 +2,7 @@
 import { RegisterForm } from "@/components/auth/RegisterForm";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { useState } from "react";
+import { Button } from "@/components/ui/Button";
 
 export default function AuthPage() {
   const [isRegister, setIsRegister] = useState(false);
@@ -21,13 +22,13 @@ export default function AuthPage() {
             ? "Already have an account?"
             : "You can create an account here"}
         </h2>
-        <button
+        <Button
           type="button"
           onClick={() => setIsRegister(!isRegister)}
           className="text-white hover:text-blue-500 cursor-pointer"
         >
           {isRegister ? "Login" : "Register"}
-        </button>
+        </Button>
       </div>
     </div>
   );
