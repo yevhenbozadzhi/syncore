@@ -12,6 +12,14 @@ const transactionSchema = new mongoose.Schema(
       ref: "Account",
       default: null,
     },
+    fromCardNumber: {
+      type: String,
+      default: null,
+    },
+    toCardNumber: {
+      type: String,
+      default: null,
+    },
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -62,6 +70,14 @@ const transactionSchema = new mongoose.Schema(
       type: String,
       unique: true,
       sparse: true,
+    },
+    fromCardNumber: {
+      type: String,
+      default: null,
+    },
+    toCardNumber: {
+      type: String,
+      default: null,
     },
   },
   { timestamps: true },

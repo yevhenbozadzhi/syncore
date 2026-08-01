@@ -23,6 +23,7 @@ export const meService = async (userId) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        avatar: user.avatar,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
       },
@@ -82,6 +83,7 @@ export const updateMeService = async (userId, data) => {
         id: update._id,
         name: update.name,
         email: update.email,
+        avatar: update.avatar,
         createdAt: update.createdAt,
         updatedAt: update.updatedAt,
       },
@@ -133,6 +135,37 @@ export const updatePasswordService = async (userId, data) => {
     return {
       success: true,
       message: "Password updated",
+      status: 200,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      },
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message,
+      status: 400,
+    };
+  }
+};
+
+export const avatarUserService = async () => {
+  try {
+    const user = await User.findById(userId);
+    if (!user) {
+      return {
+        success: false,
+        message: "User not found",
+        status: 404,
+      };
+    }
+    return {
+      success: true,
+      message: "Avatar updated",
       status: 200,
       user: {
         id: user._id,

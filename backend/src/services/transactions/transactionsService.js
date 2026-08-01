@@ -2,6 +2,8 @@ import Transaction from "../../models/Transactions.js";
 import { createTransactionSchema } from "../../schema/transactions/transactionSchema.js";
 import Account from "../../models/Account.js";
 import { createNotificationService } from "../notifications/notificationsService.js";
+import { sendTransactionToSocket } from "./socketTransactions.js";
+import Card from "../../models/Cards.js";
 
 export const createTransactionService = async (transactionData) => {
   try {
@@ -9,58 +11,66 @@ export const createTransactionService = async (transactionData) => {
 
     switch (validatedData.type) {
       case "transfer": {
-        const fromAccount = await Account.findOne({
-          _id: validatedData.fromAccountId,
+        const fromCard = await Card.findOne({
+          cardNumber: validatedData.fromCardNumber,
           userId: validatedData.userId,
         });
-        const toAccount = await Account.findOne({
-          _id: validatedData.toAccountId,
+        if (!fromCard) {
+          throw new Error("Card not found");
+        }
+        const toCard = await Card.findOne({
+          cardNumber: validatedData.toCardNumber,
         });
-        if (!fromAccount || !toAccount) {
-          throw new Error("Account not found");
+        if (!toCard) {
+          throw new Error("Card not found");
         }
-        if (fromAccount._id.toString() === toAccount._id.toString()) {
-          throw new Error("From and to account cannot be the same");
+        if (fromCard.cardNumber === toCard.cardNumber) {
+          throw new Error("Cannot transfer to the same card");
         }
-        if (fromAccount.status !== "active" || toAccount.status !== "active") {
-          throw new Error("Account is not active");
+        if (fromCard.status !== "active" || toCard.status !== "active") {
+          throw new Error("Card is not active");
         }
         if (
-          fromAccount.currency !== validatedData.currency ||
-          toAccount.currency !== validatedData.currency
+          fromCard.currency !== toCard.currency ||
+          fromCard.currency !== validatedData.currency
         ) {
-          throw new Error("From and to account must have the same currency");
+          throw new Error("Cards must have the same currency");
         }
-        if (fromAccount.balance < validatedData.amount) {
+        if (fromCard.balance < validatedData.amount) {
           throw new Error("Insufficient balance");
         }
-        fromAccount.balance -= validatedData.amount;
-        toAccount.balance += validatedData.amount;
-        await fromAccount.save();
-        await toAccount.save();
+        fromCard.balance -= validatedData.amount;
+        toCard.balance += validatedData.amount;
+        await fromCard.save();
+        await toCard.save();
         const transaction = await Transaction.create({
           userId: validatedData.userId,
           type: validatedData.type,
           amount: validatedData.amount,
           currency: validatedData.currency,
-          fromAccountId: fromAccount._id,
-          toAccountId: toAccount._id,
+          fromCardNumber: fromCard.cardNumber,
+          toCardNumber: toCard.cardNumber,
           status: "completed",
         });
         await createNotificationService(
           validatedData.userId,
           "success",
           "Transfer successful",
-          `You have transferred ${validatedData.amount} ${validatedData.currency} to ${toAccount.accountNumber}`,
+          `You have transferred ${validatedData.amount} ${validatedData.currency} to ${toCard.cardNumber}`,
         );
-        if (toAccount.userId.toString() !== validatedData.userId.toString()) {
+        if (toCard.userId.toString() !== validatedData.userId.toString()) {
           await createNotificationService(
-            toAccount.userId,
+            toCard.userId,
             "success",
             "Transfer received",
-            `You have received ${validatedData.amount} ${validatedData.currency} from ${fromAccount.accountNumber}`,
+            `You have received ${validatedData.amount} ${validatedData.currency} from ${fromCard.cardNumber}`,
           );
         }
+        sendTransactionToSocket({
+          toUserId: toCard.userId,
+          fromUserId: validatedData.userId,
+          transaction: transaction,
+        });
         return {
           success: true,
           message: "Transaction created successfully",
@@ -68,34 +78,34 @@ export const createTransactionService = async (transactionData) => {
         };
       }
       case "deposit": {
-        const toAccount = await Account.findOne({
-          _id: validatedData.toAccountId,
+        const toCard = await Card.findOne({
+          cardNumber: validatedData.toCardNumber,
           userId: validatedData.userId,
         });
-        if (!toAccount) {
-          throw new Error("Account not found");
+        if (!toCard) {
+          throw new Error("Card not found");
         }
-        if (toAccount.status !== "active") {
-          throw new Error("Account is not active");
+        if (toCard.status !== "active") {
+          throw new Error("Card is not active");
         }
-        if (toAccount.currency !== validatedData.currency) {
-          throw new Error("Account must have the same currency");
+        if (toCard.currency !== validatedData.currency) {
+          throw new Error("Card must have the same currency");
         }
-        toAccount.balance += validatedData.amount;
-        await toAccount.save();
+        toCard.balance += validatedData.amount;
+        await toCard.save();
         const transaction = await Transaction.create({
           userId: validatedData.userId,
           type: validatedData.type,
           amount: validatedData.amount,
           currency: validatedData.currency,
-          toAccountId: toAccount._id,
+          toCardNumber: toCard.cardNumber,
           status: "completed",
         });
         await createNotificationService(
           validatedData.userId,
           "success",
           "Deposit successful",
-          `You have deposited ${validatedData.amount} ${validatedData.currency} to ${toAccount.accountNumber}`,
+          `You have deposited ${validatedData.amount} ${validatedData.currency} to ${toCard.cardNumber}`,
         );
         return {
           success: true,
@@ -104,38 +114,43 @@ export const createTransactionService = async (transactionData) => {
         };
       }
       case "withdraw": {
-        const fromAccount = await Account.findOne({
-          _id: validatedData.fromAccountId,
+        const fromCard = await Card.findOne({
+          cardNumber: validatedData.fromCardNumber,
           userId: validatedData.userId,
         });
-        if (!fromAccount) {
-          throw new Error("Account not found");
+        if (!fromCard) {
+          throw new Error("Card not found");
         }
-        if (fromAccount.status !== "active") {
-          throw new Error("Account is not active");
+        if (fromCard.status !== "active") {
+          throw new Error("Card is not active");
         }
-        if (fromAccount.currency !== validatedData.currency) {
-          throw new Error("Account must have the same currency");
+        if (fromCard.currency !== validatedData.currency) {
+          throw new Error("Card must have the same currency");
         }
-        if (fromAccount.balance < validatedData.amount) {
+        if (fromCard.balance < validatedData.amount) {
           throw new Error("Insufficient balance");
         }
-        fromAccount.balance -= validatedData.amount;
-        await fromAccount.save();
+        fromCard.balance -= validatedData.amount;
+        await fromCard.save();
         const transaction = await Transaction.create({
           userId: validatedData.userId,
           type: validatedData.type,
           amount: validatedData.amount,
           currency: validatedData.currency,
-          fromAccountId: fromAccount._id,
+          fromCardNumber: fromCard.cardNumber,
           status: "completed",
         });
         await createNotificationService(
           validatedData.userId,
           "success",
           "Withdraw successful",
-          `You have withdrawn ${validatedData.amount} ${validatedData.currency} from ${fromAccount.accountNumber}`,
+          `You have withdrawn ${validatedData.amount} ${validatedData.currency} from ${fromCard.cardNumber}`,
         );
+        sendTransactionToSocket({
+          toUserId: validatedData.userId,
+          fromUserId: fromCard.userId,
+          transaction: transaction,
+        });
         return {
           success: true,
           message: "Transaction created successfully",
@@ -146,6 +161,7 @@ export const createTransactionService = async (transactionData) => {
         throw new Error("Invalid transaction type");
     }
   } catch (error) {
+    console.error(error);
     return { success: false, message: error.message };
   }
 };

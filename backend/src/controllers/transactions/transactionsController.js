@@ -40,14 +40,14 @@ export const getTransactionByIdController = async (req, res) => {
 export const createTransactionController = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { type, currency, amount, fromAccountId, toAccountId } = req.body;
+    const { type, currency, amount, fromCardNumber, toCardNumber } = req.body;
     const result = await createTransactionService({
       userId,
       type,
       currency,
       amount,
-      fromAccountId,
-      toAccountId,
+      fromCardNumber,
+      toCardNumber,
     });
     if (!result.success) {
       return res.status(400).json({ message: result.message });

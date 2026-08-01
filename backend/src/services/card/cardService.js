@@ -6,16 +6,15 @@ export const createCardService = async (
   userId,
   accountId,
   type,
-  holderName,
-  holderEmail,
-  holderPhone,
   dayLimit,
+  currency,
 ) => {
   try {
     const validated = createCardSchema.parse({
       accountId,
       type,
       dayLimit,
+      currency,
     });
     const account = await Account.findOne({ _id: validated.accountId, userId });
     if (!account) {
@@ -27,7 +26,6 @@ export const createCardService = async (
     const expirationDate = new Date(
       new Date().setFullYear(new Date().getFullYear() + 5),
     );
-    const cvv = Math.random().toString(36).substring(2, 15);
     const status = "active";
     const card = await Card.create({
       userId,
@@ -37,7 +35,8 @@ export const createCardService = async (
       cardNumber,
       expirationDate,
       status,
-      cvv,
+      currency: validated.currency,
+      balance: 0,
     });
     return {
       success: true,

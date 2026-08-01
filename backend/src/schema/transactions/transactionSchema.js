@@ -22,7 +22,7 @@ export const createTransactionSchema = z.object({
     "ZAR",
   ]),
   amount: z.number().positive(),
-  fromAccountId: z.string(),
-  toAccountId: z.string(),
+  fromCardNumber: z.string(),
+  toCardNumber: z.string(),
   description: z.string().optional(),
 });

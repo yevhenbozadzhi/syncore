@@ -17,7 +17,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "w-full rounded-md border border-gray-300 px-3 py-2 text-sm bg-blue-500 text-white hover:bg-blue-600",
+        "w-full  cursor-pointer rounded-md border border-gray-300 px-3 py-2 text-sm bg-blue-500 text-white hover:bg-blue-600",
         className,
       )}
       onClick={onClick}

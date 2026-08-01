@@ -7,8 +7,14 @@ import {
 export const createCardController = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { accountId, type, dayLimit } = req.body;
-    const card = await createCardService(userId, accountId, type, dayLimit);
+    const { accountId, type, dayLimit, currency } = req.body;
+    const card = await createCardService(
+      userId,
+      accountId,
+      type,
+      dayLimit,
+      currency,
+    );
     if (!card.success) {
       return res.status(400).json({
         success: false,

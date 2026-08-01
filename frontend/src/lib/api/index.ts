@@ -89,7 +89,7 @@ export const getMe = async () => {
   });
   const data = await res.json();
   if (!res.ok) {
-    throw new Error(data.error);
+    throw new Error(data.message);
   }
   return data;
 };
@@ -107,7 +107,7 @@ export const getUserCards = async () => {
     );
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(data.error);
+      throw new Error(data.message);
     }
     return data;
   } catch (error) {
@@ -116,7 +116,7 @@ export const getUserCards = async () => {
   }
 };
 
-export const createCard = async (accountId: string) => {
+export const createCard = async (accountId: string, currency: string) => {
   try {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/card/create-card`,
@@ -130,6 +130,7 @@ export const createCard = async (accountId: string) => {
           accountId,
           type: "debit",
           dayLimit: 1000,
+          currency,
         }),
       },
     );

@@ -10,17 +10,20 @@ import cardRoutes from "./routes/card/cardRoutes.js";
 import sessionsRoutes from "./routes/sessions/sessionsRoutes.js";
 import meRoutes from "./routes/me/meRoutes.js";
 import cors from "cors";
+import { createServer } from "http";
+import { initSocket } from "./socket/socket.js";
+import multerRoutes from "./routes/multer/multerRoutes.js";
 dotenv.config();
 
 const app = express();
 const port = process.env.PORT ?? 3001;
-app.use(
-  cors({
-    origin: "http://localhost:3000",
-  }),
-);
 app.use(express.json());
 connectDB();
+const httpServer = createServer(app);
+initSocket(httpServer);
+app.use(cors({ origin: "http://localhost:3000" }));
+app.use("/uploads", express.static("uploads"));
+
 app.get("/", (req, res) => {
   res.send("Hello!");
 });
@@ -33,8 +36,9 @@ app.use("/api/notifications", notificationsRoutes);
 app.use("/api/card", cardRoutes);
 app.use("/api/sessions", sessionsRoutes);
 app.use("/api/me", meRoutes);
+app.use("/api/multer", multerRoutes);
 
-app.listen(port, () => {
+httpServer.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
 

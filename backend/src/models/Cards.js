@@ -34,6 +34,15 @@ export const cardSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    balance: {
+      type: Number,
+      default: 0,
+    },
+    currency: {
+      type: String,
+      enum: ["USD", "EUR"],
+      default: "USD",
+    },
   },
   { timestamps: true },
 );

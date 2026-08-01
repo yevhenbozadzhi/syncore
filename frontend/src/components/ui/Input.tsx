@@ -12,15 +12,18 @@ export interface InputProps {
     | "time"
     | "datetime-local"
     | "month"
-    | "week";
+    | "week"
+    | "file";
   placeholder?: string;
   value?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   className?: string;
+  name?: string;
 }
 
 export function Input({
   type = "text",
+  name,
   placeholder,
   value,
   onChange,
@@ -28,6 +31,7 @@ export function Input({
 }: InputProps) {
   return (
     <input
+      name={name}
       type={type}
       placeholder={placeholder}
       value={value}
