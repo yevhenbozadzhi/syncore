@@ -17,7 +17,7 @@ export const createTransfer = async (
           type: "transfer",
           currency,
           fromCardNumber,
-          toCardNumber,
+          toCardNumber: toCardNumber.replace(/\s/g, ""),
           amount,
         }),
       },
@@ -39,5 +39,35 @@ export const createTransfer = async (
       success: false,
       message: "Failed to create transfer",
     };
+  }
+};
+
+export const getCardTransactions = async (cardId: string) => {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/card/${cardId}/transactions`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+        },
+      },
+    );
+    const data = await res.json();
+    if (!res.ok) {
+      return {
+        success: false,
+        message: data.message || "Failed to get card transactions",
+      };
+    }
+    return {
+      success: true,
+      message: "Card transactions fetched successfully",
+      transactions: data.transactions,
+    };
+  } catch (error) {
+    console.error(error);
+    throw error;
   }
 };

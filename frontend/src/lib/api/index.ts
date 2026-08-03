@@ -46,6 +46,9 @@ export const authApi = {
       }
       localStorage.setItem("access_token", data.accessToken);
       localStorage.setItem("refresh_token", data.refreshToken);
+      if (data.account?._id) {
+        localStorage.setItem("accountId", data.account._id);
+      }
       return data;
     } catch (error) {
       console.error(error);
@@ -72,6 +75,7 @@ export const authApi = {
       }
       localStorage.removeItem("access_token");
       localStorage.removeItem("refresh_token");
+      localStorage.removeItem("accountId");
       return data;
     } catch (error) {
       console.error(error);

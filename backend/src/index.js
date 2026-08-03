@@ -13,6 +13,7 @@ import cors from "cors";
 import { createServer } from "http";
 import { initSocket } from "./socket/socket.js";
 import multerRoutes from "./routes/multer/multerRoutes.js";
+import chatRoutes from "./routes/chat/chatRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -23,7 +24,6 @@ const httpServer = createServer(app);
 initSocket(httpServer);
 app.use(cors({ origin: "http://localhost:3000" }));
 app.use("/uploads", express.static("uploads"));
-
 app.get("/", (req, res) => {
   res.send("Hello!");
 });
@@ -37,7 +37,7 @@ app.use("/api/card", cardRoutes);
 app.use("/api/sessions", sessionsRoutes);
 app.use("/api/me", meRoutes);
 app.use("/api/multer", multerRoutes);
-
+app.use("/api/chat", chatRoutes);
 httpServer.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });

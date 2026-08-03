@@ -6,6 +6,7 @@ import { loginSchema, signupSchema } from "../../schema/auth/authSchema.js";
 import bcrypt from "bcrypt";
 import User from "../../models/User.js";
 import { createSessionService } from "../sessions/sessionsService.js";
+import { createAccountService } from "../account/accountService.js";
 
 const toPublicUser = (user) => ({
   _id: user._id,
@@ -38,10 +39,16 @@ export const signupService = async (data) => {
       deviceInfo,
       ipAddress,
     );
+    const account = await createAccountService({
+      userId: user._id.toString(),
+      type: "savings",
+      currency: "USD",
+    });
     return {
       success: true,
       message: "User created successfully",
       user: toPublicUser(user),
+      account: account.account,
       accessToken: accessToken.token,
       refreshToken: refreshToken.token,
     };

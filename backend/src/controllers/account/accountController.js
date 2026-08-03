@@ -41,7 +41,7 @@ export const getAccountController = async (req, res) => {
 
 export const getAllAccountsController = async (req, res) => {
   try {
-    const accounts = await getAllAccountsService();
+    const accounts = await getAllAccountsService(req.user.id);
     if (!accounts.success) {
       return res.status(400).json({ message: accounts.message });
     }

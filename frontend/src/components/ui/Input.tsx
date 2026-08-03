@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+
 export interface InputProps {
   type?:
     | "text"
@@ -37,7 +38,7 @@ export function Input({
       value={value}
       onChange={onChange}
       className={cn(
-        "w-full rounded-md border border-gray-300 px-3 py-2 text-sm",
+        "w-full rounded-xl border border-line bg-white/85 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink/35 focus:border-sea/45 focus:ring-2 focus:ring-sea/15",
         className,
       )}
     />

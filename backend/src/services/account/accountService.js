@@ -16,7 +16,7 @@ export const createAccountService = async (data) => {
       userId: data.userId,
       type: validatedData.type,
       currency: validatedData.currency,
-      balance: validatedData.balance,
+      balance: validatedData.balance ?? 0,
       accountNumber:
         validatedData.currency +
         Math.floor(1000000000 + Math.random() * 9000000000),
@@ -47,9 +47,9 @@ export const getAccountService = async (id) => {
   }
 };
 
-export const getAllAccountsService = async () => {
+export const getAllAccountsService = async (userId) => {
   try {
-    const accounts = await Account.find();
+    const accounts = await Account.find({ userId: userId });
     return {
       success: true,
       message: "Accounts fetched successfully",

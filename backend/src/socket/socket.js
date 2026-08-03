@@ -1,5 +1,5 @@
 import { Server } from "socket.io";
-
+import { handleJoin, handleSendMessage } from "./chat/socketChat.js";
 let io;
 
 export const initSocket = (httpServer) => {
@@ -12,8 +12,11 @@ export const initSocket = (httpServer) => {
   });
 
   io.on("connection", (socket) => {
-    socket.on("join", ({ userId }) => {
-      socket.join(`user_${userId}`);
+    socket.on("join", ({ personId, personModel }) => {
+      handleJoin(socket, { personId, personModel });
+    });
+    socket.on("sendMessage", ({ chatId, text }) => {
+      handleSendMessage(io, socket, { chatId, text });
     });
     console.log(`User connected: ${socket.id}`);
     socket.on("disconnect", () => {

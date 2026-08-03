@@ -5,6 +5,7 @@ export interface ButtonProps {
   children: React.ReactNode;
   className?: string;
   onClick?: () => void;
+  disabled?: boolean;
 }
 
 export function Button({
@@ -12,15 +13,17 @@ export function Button({
   children,
   className,
   onClick,
+  disabled,
 }: ButtonProps) {
   return (
     <button
       type={type}
       className={cn(
-        "w-full  cursor-pointer rounded-md border border-gray-300 px-3 py-2 text-sm bg-blue-500 text-white hover:bg-blue-600",
+        "inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-ink/10 bg-ink px-4 py-2.5 text-sm font-medium text-paper transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-45",
         className,
       )}
       onClick={onClick}
+      disabled={disabled}
     >
       {children}
     </button>

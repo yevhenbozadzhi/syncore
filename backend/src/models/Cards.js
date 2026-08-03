@@ -20,6 +20,12 @@ export const cardSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+    cvv: {
+      type: String,
+      required: true,
+      minlength: 3,
+      maxlength: 3,
+    },
     status: {
       type: String,
       enum: ["active", "inactive", "blocked"],

@@ -1,11 +1,11 @@
 "use client";
+
 import { useState } from "react";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { authApi } from "@/lib/api";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 
 export function LoginForm({ onSwitch }: { onSwitch: () => void }) {
   const [email, setEmail] = useState("");
@@ -24,29 +24,37 @@ export function LoginForm({ onSwitch }: { onSwitch: () => void }) {
       toast.error("Failed to login");
     }
   };
+
   return (
-    <div className="p-20">
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-        <Input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        ></Input>
-        <Input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        ></Input>
-        <Button type="submit">Login</Button>
-        <p className="text-center text-sm text-gray-500">
-          Don't have an account?
-          <Link href="/auth" className="text-blue-500" onClick={onSwitch}>
-            Register
-          </Link>
-        </p>
-      </form>
-    </div>
+    <form className="flex w-full max-w-xs flex-col gap-3.5" onSubmit={handleSubmit}>
+      <h3 className="font-display text-2xl text-ink">Login</h3>
+      <Input
+        type="email"
+        name="email"
+        placeholder="Email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <Input
+        type="password"
+        name="password"
+        placeholder="Password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      <Button type="submit" className="landing-cta mt-1">
+        Login
+      </Button>
+      <p className="text-center text-sm text-ink/45 md:hidden">
+        Don&apos;t have an account?{" "}
+        <button
+          type="button"
+          onClick={onSwitch}
+          className="cursor-pointer font-medium text-sea transition hover:text-sea-deep"
+        >
+          Register
+        </button>
+      </p>
+    </form>
   );
 }

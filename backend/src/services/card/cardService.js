@@ -1,6 +1,7 @@
 import { createCardSchema } from "../../schema/card/cardSchema.js";
 import Card from "../../models/Cards.js";
 import Account from "../../models/Account.js";
+import Transaction from "../../models/Transactions.js";
 
 export const createCardService = async (
   userId,
@@ -27,6 +28,9 @@ export const createCardService = async (
       new Date().setFullYear(new Date().getFullYear() + 5),
     );
     const status = "active";
+    const cvv = Array.from({ length: 3 }, () =>
+      Math.floor(Math.random() * 10),
+    ).join("");
     const card = await Card.create({
       userId,
       accountId: account._id,
@@ -37,6 +41,7 @@ export const createCardService = async (
       status,
       currency: validated.currency,
       balance: 0,
+      cvv,
     });
     return {
       success: true,
@@ -89,6 +94,57 @@ export const updateCardService = async (cardId, userId) => {
       success: false,
       message: error.message,
       card: null,
+    };
+  }
+};
+
+export const getCardTransactionsService = async (cardId, userId) => {
+  try {
+    const card = await Card.findOne({ _id: cardId, userId });
+    if (!card) {
+      return {
+        success: false,
+        message: "Card not found",
+        transactions: null,
+      };
+    }
+    const transactions = await Transaction.find({
+      $or: [
+        { fromCardNumber: card.cardNumber },
+        { toCardNumber: card.cardNumber },
+      ],
+    });
+    return {
+      success: true,
+      message: "Transactions fetched successfully",
+      transactions: transactions,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message,
+      transactions: null,
+    };
+  }
+};
+
+export const deleteCardService = async (cardId) => {
+  try {
+    const card = await Card.findOneAndDelete({ _id: cardId });
+    if (!card) {
+      return {
+        success: false,
+        message: "Card not found",
+      };
+    }
+    return {
+      success: true,
+      message: "Card deleted successfully",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message,
     };
   }
 };

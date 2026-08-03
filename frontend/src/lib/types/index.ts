@@ -11,6 +11,7 @@ export type Card = {
   accountId: string;
   cardNumber: string;
   expirationDate: Date;
+  cvv: string;
   status: string;
   type: string;
   dayLimit: number;
@@ -23,4 +24,22 @@ export type AccountType = {
   type: string;
   currency: string;
   balance: number;
+};
+
+export type TransactionType = {
+  _id: string;
+  fromCardNumber: string;
+  toCardNumber: string;
+  amount: number;
+  currency: string;
+  type: string;
+  createdAt: Date;
+};
+
+export type Message = {
+  _id: string;
+  content: string;
+  sender?: string;
+  senderModel?: string;
+  createdAt: Date;
 };
